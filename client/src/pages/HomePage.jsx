@@ -16,12 +16,23 @@ function HomePage() {
       setIsLoading(false);
     } catch (error) {
       setIsError(true);
+      setIsLoading(false);
+    }
+  };
+
+  const handleDelete = async (productId) => {
+    try {
+      await axios.delete(`http://localhost:4001/products/${productId}`);
+      setProducts(products.filter((product) => product.id !== productId));
+    } catch (error) {
+      setIsError(true);
     }
   };
 
   useEffect(() => {
     getProducts();
   }, []);
+
   return (
     <div>
       <div className="app-wrapper">
@@ -33,11 +44,11 @@ function HomePage() {
       <div className="product-list">
         {products.map((product) => {
           return (
-            <div className="product">
+            <div className="product" key={product.id}>
               <div className="product-preview">
                 <img
-                  src="https://via.placeholder.com/250/250"
-                  alt="some product"
+                  src={product.image}
+                  alt={product.name}
                   width="250"
                   height="250"
                 />
@@ -56,7 +67,12 @@ function HomePage() {
                 </div>
               </div>
 
-              <button className="delete-button">x</button>
+              <button
+                className="delete-button"
+                onClick={() => handleDelete(product.id)}
+              >
+                x
+              </button>
             </div>
           );
         })}
