@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
+import { Link } from "react-router-dom";
 
 function HomePage() {
   const [products, setProducts] = useState([]);
@@ -18,23 +19,31 @@ function HomePage() {
     }
   };
 
+  const handleDelete = async (id) => {
+    await axios.delete(`http://localhost:4001/products/${id}`);
+    getProducts();
+  }
+
   useEffect(() => {
     getProducts();
   }, []);
+
   return (
     <div>
       <div className="app-wrapper">
         <h1 className="app-title">Products</h1>
-        <button>Create Product</button>
+        <Link to="/products/create">
+          <button>Create Product</button>
+        </Link>
       </div>
       <div className="product-list">
         {products.map((product) => {
           return (
-            <div className="product">
+            <div className="product" key={product.id}>
               <div className="product-preview">
                 <img
-                  src="https://via.placeholder.com/250/250"
-                  alt="some product"
+                  src={product.image}
+                  alt={product.name}
                   width="250"
                   height="250"
                 />
@@ -44,12 +53,16 @@ function HomePage() {
                 <h2>Product price: {product.price}</h2>
                 <p>Product description: {product.description} </p>
                 <div className="product-actions">
-                  <button className="view-button">View</button>
-                  <button className="edit-button">Edit</button>
+                  <Link to={`/products/view/${product.id}`}>
+                    <button className="view-button">View</button>
+                  </Link>
+                  <Link to={`/products/edit/${product.id}`}>
+                    <button className="edit-button">Edit</button>
+                  </Link>
                 </div>
               </div>
 
-              <button className="delete-button">x</button>
+              <button className="delete-button" onClick={() => handleDelete(product.id)}>x</button>
             </div>
           );
         })}

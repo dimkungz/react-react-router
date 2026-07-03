@@ -1,6 +1,48 @@
+import axios from "axios";
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+
 function EditProductForm() {
+
+  const params = useParams();
+  const [name, setName] = useState("");
+  const [image, setImage] = useState("");
+  const [price, setPrice] = useState("");
+  const [description, setDescription] = useState("");
+  const navigate = useNavigate();
+
+  const viewProduct = async () => {
+    const viewedProduct = await axios.get(`http://localhost:4001/products/${params.id}`);
+    const productData = viewedProduct.data.data;
+    setName(productData.name);
+    setImage(productData.image);
+    setPrice(productData.price);
+    setDescription(productData.description);
+  }
+
+  useEffect(() => {
+    viewProduct();
+  }, []);
+
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    try {
+      const newProduct = {
+        name: name,
+        image: image,
+        price: price,
+        description: description,
+      };
+      await axios.put(`http://localhost:4001/products/${params.id}`, newProduct);
+      navigate("/");
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   return (
-    <form className="product-form">
+    <form className="product-form" onSubmit={handleSubmit}>
       <h1>Edit Product Form</h1>
       <div className="input-container">
         <label>
@@ -10,7 +52,8 @@ function EditProductForm() {
             name="name"
             type="text"
             placeholder="Enter name here"
-            onChange={() => {}}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
           />
         </label>
       </div>
@@ -22,7 +65,8 @@ function EditProductForm() {
             name="image"
             type="text"
             placeholder="Enter image url here"
-            onChange={() => {}}
+            value={image}
+            onChange={(event) => setImage(event.target.value)}
           />
         </label>
       </div>
@@ -34,7 +78,8 @@ function EditProductForm() {
             name="price"
             type="number"
             placeholder="Enter price here"
-            onChange={() => {}}
+            value={price}
+            onChange={(event) => setPrice(event.target.value)}
           />
         </label>
       </div>
@@ -46,7 +91,8 @@ function EditProductForm() {
             name="description"
             type="text"
             placeholder="Enter description here"
-            onChange={() => {}}
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
             rows={4}
             cols={30}
           />
